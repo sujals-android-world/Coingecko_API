@@ -90,10 +90,10 @@ fun MainScreen(rootNavController: NavHostController) {
             composable(Routes.WATCHLIST) {
                 val watchlistViewmodel : WatchlistViewmodel = hiltViewModel()
                 WatchListScreen(
-                    watchList = watchlistViewmodel.watchlistCoins.collectAsStateWithLifecycle().value,
                     removeCard = { id ->
                         watchlistViewmodel.removeFromWatchList(id)
-                    }
+                    },
+                    watchListState = watchlistViewmodel.watchlistState.collectAsStateWithLifecycle().value
                 )
             }
             composable(Routes.SETTINGS) {

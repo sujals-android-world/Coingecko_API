@@ -22,11 +22,11 @@ sealed class UiEvent {
     data class ShowToast(val message: String) : UiEvent()
 }
 
-data class UserState(
+data class WatchlistState(
     val isSuccess : Boolean = false,
     val isLoading : Boolean = false,
     val isError : String = "",
-    val userList : List<UserModel> = emptyList()
+    val userList : List<CoinModel> = emptyList()
 )
 
 data class UserDetailState(
