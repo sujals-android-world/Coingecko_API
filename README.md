@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/5a718b86-6cc9-47a3-88a2-75eaa2c32fa8
 - Interactive Donut Chart showing live asset allocation across active holdings
 - Full Transaction History with ALL / BUY / SELL filters and coin search
 - Watchlist with swipe gestures: swipe to add a coin from the market list, swipe to remove it from the watchlist
-- Data persisted locally across three separate Room databases (user, crypto, transactions)
+- Data persisted locally across three Room databases Tables(user, crypto, transactions)
 
 ## 🧭 App Structure
 
@@ -62,7 +62,7 @@ MVVM + Clean Architecture, split into three layers:
 
 ```
 app/
-├── data/            # Retrofit API, DTOs, Room (3 databases), repository implementations
+├── data/            # Retrofit API, DTOs, Room , repository implementations
 ├── domain/          # Models, repository interfaces, use cases
 └── presentation/    # Compose screens, ViewModels, navigation, theme
 ```
@@ -79,7 +79,7 @@ app/
 | Architecture | MVVM, Clean Architecture |
 | Dependency Injection | Hilt |
 | Networking | Retrofit, CoinGecko API |
-| Local Storage | Room (3 databases), DataStore Preferences |
+| Local Storage | Room , DataStore Preferences |
 | Async | Coroutines, Flow, StateFlow |
 | Navigation | Navigation Compose (nested) |
 
