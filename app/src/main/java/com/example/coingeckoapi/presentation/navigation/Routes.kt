@@ -5,7 +5,6 @@ object Routes {
     const val MAIN = "main"
     const val COIN_DETAIL = "coinDetail/{coinId}"
 
-    // Bottom tabs
     const val MARKET = "market"
     const val WATCHLIST = "watchlist"
     const val PORTFOLIO = "portfolio"
@@ -14,5 +13,7 @@ object Routes {
     const val CREATE_USER  = "CREATE_USER"
 
     const val PROFILE_SCREEN = "PROFILE_SCREEN"
+
+    const val ALL_TRANSACTIONS = "ALL_TRANSACTIONS"
 
 }

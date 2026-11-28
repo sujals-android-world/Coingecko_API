@@ -1,5 +1,6 @@
 package com.example.coingeckoapi.data.repositoryImpl
 
+import android.util.Log
 import com.example.coingeckoapi.data.coinMapper.toDomain
 import com.example.coingeckoapi.data.coinMapper.toEntity
 import com.example.coingeckoapi.data.roomdb.dao.TransactionDao
@@ -10,14 +11,14 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class TransactionRepoImpl @Inject constructor(
-    private val dao : TransactionDao
+    private val dao: TransactionDao
 ) : TransactionRepository {
     override suspend fun insertTransaction(transactionModel: TransactionModel): Result<Unit> {
-        try {
+        return try {
             dao.insertTransaction(transactionModel.toEntity())
-            return Result.success(Unit)
+            Result.success(Unit)
         } catch (e: Exception) {
-            return Result.failure(e)
+            Result.failure(e)
         }
     }
 
@@ -28,6 +29,19 @@ class TransactionRepoImpl @Inject constructor(
     }
 
     override fun getTransactionsById(coinID: String): Flow<List<TransactionModel>> {
-        return dao.getTransactionsById(coinID).map { transactionEntities -> transactionEntities.map { it.toDomain() } }
+        return dao.getTransactionsById(coinID).map { transactionEntities ->
+            transactionEntities.map { it.toDomain() }
+        }
+    }
+
+    override fun getTotalCoinHold(id: String): Flow<Double?> {
+        return dao.getTotalCoinHold(id).map { total ->
+            Log.d("getTotalCoinHold", "Live Total: $total")
+            total
+        }
+    }
+
+    override fun getNetInvestedAmount(id: String): Flow<Double> {
+        return dao.getNetInvestedAmount(id)
     }
 }

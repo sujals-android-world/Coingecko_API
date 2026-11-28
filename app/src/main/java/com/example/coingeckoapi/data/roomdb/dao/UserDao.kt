@@ -25,4 +25,13 @@ interface UserDao {
 
     @Query("DELETE FROM users")
     suspend fun deleteAllUsers()
+
+    @Query("SELECT amount FROM users LIMIT 1")
+    fun getUserBalance(): Flow<Double>
+
+    @Query("UPDATE users SET amount = amount - :amount WHERE id = 0")
+    suspend fun minusAmount(amount: Double)
+
+    @Query("UPDATE users SET amount = amount + :amount WHERE id = 0")
+    suspend fun addAmount(amount: Double)
 }

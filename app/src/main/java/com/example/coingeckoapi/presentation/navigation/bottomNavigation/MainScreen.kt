@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -27,10 +28,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.coingeckoapi.presentation.coinViewModel.CoinState
 import com.example.coingeckoapi.presentation.coinViewModel.MarketViewModel
 import com.example.coingeckoapi.presentation.coinViewModel.PortfolioViewModel
 import com.example.coingeckoapi.presentation.coinViewModel.PreferenceViewModel
+import com.example.coingeckoapi.presentation.coinViewModel.TransactionViewmodel
 import com.example.coingeckoapi.presentation.coinViewModel.WatchlistViewmodel
 import com.example.coingeckoapi.presentation.navigation.Routes
 import com.example.coingeckoapi.presentation.screens.bottomBarScreens.Market
@@ -53,10 +54,21 @@ fun MainScreen(rootNavController: NavHostController) {
         ) {
 
             composable(Routes.PORTFOLIO) {
-                val viewModel : PreferenceViewModel = hiltViewModel()
+                val viewModel: PreferenceViewModel = hiltViewModel()
                 val isLoggedIn = viewModel.isUserAvailable.collectAsStateWithLifecycle().value
-                val portfolioViewModel : PortfolioViewModel = hiltViewModel()
+                val portfolioViewModel: PortfolioViewModel = hiltViewModel()
                 val userDetailState = portfolioViewModel.userDetail.collectAsStateWithLifecycle()
+
+                val transactionViewModel: TransactionViewmodel = hiltViewModel()
+                val allTransactions by transactionViewModel.getAllTransaction()
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
+
+                val marketViewModel: MarketViewModel = hiltViewModel()
+                val coinState by marketViewModel.getAllCoin.collectAsStateWithLifecycle()
+                val livePrices = remember(coinState.coinList) {
+                    coinState.coinList.associate { it.id to it.current_price }
+                }
+
                 PortFolioScreen(
                     onNavigateToAuth = {
                         rootNavController.navigate(Routes.CREATE_USER) {
@@ -65,12 +77,19 @@ fun MainScreen(rootNavController: NavHostController) {
                     },
                     isLoggedIn = isLoggedIn,
                     userState = userDetailState.value,
-                    onProfileClick = { rootNavController.navigate(Routes.PROFILE_SCREEN) }
+                    transactions = allTransactions,
+                    livePrices = livePrices,
+                    onProfileClick = { rootNavController.navigate(Routes.PROFILE_SCREEN) },
+                    onViewAllTransactionsClick = {
+                        rootNavController.navigate(Routes.ALL_TRANSACTIONS) {
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
             composable(Routes.MARKET) {
                 val marketViewModel: MarketViewModel = hiltViewModel()
-                val userPreferenceViewModel : PreferenceViewModel = hiltViewModel()
+                val userPreferenceViewModel: PreferenceViewModel = hiltViewModel()
                 val getAllCoinState by marketViewModel.getAllCoin.collectAsStateWithLifecycle()
                 val searchQuery by marketViewModel.searchQuery.collectAsStateWithLifecycle()
                 Market(
@@ -88,7 +107,7 @@ fun MainScreen(rootNavController: NavHostController) {
                 )
             }
             composable(Routes.WATCHLIST) {
-                val watchlistViewmodel : WatchlistViewmodel = hiltViewModel()
+                val watchlistViewmodel: WatchlistViewmodel = hiltViewModel()
                 WatchListScreen(
                     removeCard = { id ->
                         watchlistViewmodel.removeFromWatchList(id)

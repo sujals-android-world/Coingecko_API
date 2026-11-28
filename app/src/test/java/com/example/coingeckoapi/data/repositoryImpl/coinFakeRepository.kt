@@ -17,4 +17,8 @@ class CoinFakeRepository : CoinRepository {
     override suspend fun refreshCoins(): Result<Unit> {
         TODO("Not yet implemented")
     }
+
+    override fun getCoinsById(ids: Set<String>): Flow<List<CoinModel>> {
+        TODO("Not yet implemented")
+    }
 }

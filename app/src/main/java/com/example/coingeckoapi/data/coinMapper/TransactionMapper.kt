@@ -33,3 +33,4 @@ fun TransactionEntity.toDomain(): TransactionModel {
         timestamp = timestamp
     )
 }
+

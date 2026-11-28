@@ -2,6 +2,7 @@ package com.example.coingeckoapi.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -11,15 +12,20 @@ import com.example.coingeckoapi.presentation.coinViewModel.CreateAccountViewMode
 import com.example.coingeckoapi.presentation.coinViewModel.DetailCoinViewmodel
 import com.example.coingeckoapi.presentation.coinViewModel.PortfolioViewModel
 import com.example.coingeckoapi.presentation.coinViewModel.PreferenceViewModel
+import com.example.coingeckoapi.presentation.coinViewModel.TransactionViewmodel
 import com.example.coingeckoapi.presentation.navigation.bottomNavigation.MainScreen
+import com.example.coingeckoapi.presentation.screens.AllTransactionsScreen
 import com.example.coingeckoapi.presentation.screens.DetailedCoin
 import com.example.coingeckoapi.presentation.screens.CreateUserScreen
 import com.example.coingeckoapi.presentation.screens.ProfileScreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun RootNavigationGraph(
     navHostController: NavHostController
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     NavHost(navController = navHostController, startDestination = Routes.MAIN) {
 
         composable(Routes.MAIN) {
@@ -27,20 +33,38 @@ fun RootNavigationGraph(
         }
 
         composable(Routes.COIN_DETAIL) {
-            val detailCoinViewmodel : DetailCoinViewmodel = hiltViewModel()
+            val detailCoinViewmodel: DetailCoinViewmodel = hiltViewModel()
+            val transactionViewModel: TransactionViewmodel = hiltViewModel()
+
             val detailState by detailCoinViewmodel.coinDetailState.collectAsStateWithLifecycle()
-            val transactionState = detailCoinViewmodel.transactionState?.collectAsStateWithLifecycle()?.value
+            val balance = detailCoinViewmodel.userBalance.collectAsStateWithLifecycle().value
+            val totalCoin = transactionViewModel.userCoinTotal.collectAsStateWithLifecycle().value
             DetailedCoin(
                 state = detailState,
-                onBuyClick = {  },
-                onSellClick = {  },
-                transactionState = transactionState!!
+                balance = balance,
+                onConfirmTransaction = { transaction ->
+                    coroutineScope.launch {
+                        transactionViewModel.insertTransaction(transaction)
+                    }
+                },
+                totalCoin = totalCoin
             )
         }
 
-        composable(Routes.CREATE_USER){
-            val viewmodel : CreateAccountViewModel = hiltViewModel()
-            val preferenceViewmodel : PreferenceViewModel = hiltViewModel()
+        composable(Routes.ALL_TRANSACTIONS) {
+            val transactionViewModel: TransactionViewmodel = hiltViewModel()
+            val allTransactions by transactionViewModel.getAllTransaction()
+                .collectAsStateWithLifecycle(initialValue = emptyList())
+
+            AllTransactionsScreen(
+                transactions = allTransactions,
+                onBackClick = { navHostController.popBackStack() }
+            )
+        }
+
+        composable(Routes.CREATE_USER) {
+            val viewmodel: CreateAccountViewModel = hiltViewModel()
+            val preferenceViewmodel: PreferenceViewModel = hiltViewModel()
             val state = viewmodel.createAccountResult.collectAsStateWithLifecycle().value
 
             CreateUserScreen(
@@ -60,11 +84,10 @@ fun RootNavigationGraph(
         }
 
         composable(Routes.PROFILE_SCREEN) {
-            val viewmodel : PortfolioViewModel = hiltViewModel()
+            val viewmodel: PortfolioViewModel = hiltViewModel()
             val profileState = viewmodel.userDetail.collectAsStateWithLifecycle().value
-            val createUserViewmodel : CreateAccountViewModel = hiltViewModel()
-            val createViewmodel : CreateAccountViewModel = hiltViewModel()
-            val state = createViewmodel.createAccountResult.collectAsStateWithLifecycle().value
+            val createUserViewmodel: CreateAccountViewModel = hiltViewModel()
+            val state = createUserViewmodel.createAccountResult.collectAsStateWithLifecycle().value
 
             ProfileScreen(
                 user = profileState,
@@ -75,6 +98,5 @@ fun RootNavigationGraph(
                 result = state
             )
         }
-
     }
 }

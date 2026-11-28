@@ -130,4 +130,6 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun provideTransactionRepository(transactionRepoImpl: TransactionRepoImpl) : TransactionRepository
+
+
 }

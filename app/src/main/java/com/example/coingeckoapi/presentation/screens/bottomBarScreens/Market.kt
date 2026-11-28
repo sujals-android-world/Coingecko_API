@@ -67,7 +67,7 @@ fun Market(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(35.dp))
+            Spacer(modifier = Modifier.height(5.dp))
 
 
             OutlinedTextField(
